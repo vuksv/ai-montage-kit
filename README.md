@@ -15,6 +15,13 @@ that can run commands and look at images) doing the tedious parts and you making
 Everything runs locally. Your footage is only ever read; nothing is uploaded anywhere by these tools. (If you use a
 cloud AI assistant, the contact sheets and frames you show it go to that service.)
 
+## Your footage
+
+This repo contains code only: no videos, music or LUTs. Bring your own footage. If it lives in a shared cloud folder
+(Google Drive, Dropbox, a club's shared drive), download it to a local disk first, or point `roots` in `project.json`
+at a synced local folder. The tools read clips from disk and need real local paths. Music needs to be a local
+audio file you have the rights to use.
+
 ## Setup
 
 1. Python 3.10+ and ffmpeg 6+ (`ffmpeg` and `ffprobe` on PATH, or set their paths in `project.json`).
@@ -86,3 +93,7 @@ AGENTS.md   how an AI assistant should drive all this (file formats, rules)
 - The montage server keeps its state in memory. Stop it before a script or an AI edits `state.json`, or the next
   click on the page overwrites the change.
 - Beat grids assume music made to a click (pop, electronic). For live music, check the grid by ear.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
