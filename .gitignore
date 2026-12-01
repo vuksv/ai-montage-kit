@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+# review page state, caches and move logs (written next to review/server.py)
+review/state_*.json
+review/cache/
+review/moves_*.csv
+review/undo_*.ps1
+review/share_manifest_*.json
+review/best_manifest.json
+# keep project folders, footage and renders out of the repo
+*.mp4
+*.mov
+*.flac
+*.wav
+*.cube

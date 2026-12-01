@@ -1,0 +1,22 @@
+{
+  "_note": "Shortened example. scripts/song_map.py writes everything except sections and hits; fill those by listening, or ask an AI to propose them from bar_energy and boundary_candidates and check by ear.",
+  "file": "music/song.flac",
+  "duration": 214.5,
+  "bpm": 120.0,
+  "beat_grid": {"first_beat": 0.031, "period": 0.5, "first_bar": 0.031, "bar_len": 2.0},
+  "beats": [0.031, 0.531, 1.031, 1.531, 2.031],
+  "bars": [0.031, 2.031, 4.031, 6.031, 8.031],
+  "bar_energy": [{"t": 0.031, "rms": 0.21, "low": 0.05}, {"t": 2.031, "rms": 0.23, "low": 0.06}],
+  "boundary_candidates": [8.0, 40.0, 72.0, 88.0, 104.0],
+  "sections": [
+    {"label": "intro", "start": 0.0, "end": 8.031, "energy": 1, "mood": "pads, no drums"},
+    {"label": "verse 1", "start": 8.031, "end": 24.031, "energy": 2, "mood": "vocal over sparse beat"},
+    {"label": "build", "start": 24.031, "end": 40.031, "energy": 3, "mood": "rising, more hats"},
+    {"label": "drop 1", "start": 40.031, "end": 68.031, "energy": 5, "mood": "full beat, big synth"},
+    {"label": "break", "start": 68.031, "end": 72.031, "energy": 4, "mood": "bass alone, highs cut"}
+  ],
+  "hits": [
+    {"t": 40.031, "what": "drop 1 starts"},
+    {"t": 68.031, "what": "highs cut out"}
+  ]
+}

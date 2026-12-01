@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clip review</title>
+<style>
+:root{--bg:#141518;--panel:#1d1f23;--line:#2c2f35;--text:#e8e8ea;--mute:#9a9ca3;--accent:#4ea1ff;--bad:#ff6b6b;--good:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:grid;grid-template-columns:360px 1fr;grid-template-rows:auto 1fr}
+header{grid-column:1/3;display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0 8px 0 0}
+header .stats{color:var(--mute)}
+header .sp{flex:1}
+button,select,input{font:inherit;color:var(--text);background:#262930;border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#08111c;font-weight:600}
+#side{overflow:auto;border-right:1px solid var(--line)}
+#filters{position:sticky;top:0;background:var(--bg);padding:8px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);z-index:2}
+#filters input{flex:1;min-width:120px}
+.grp{padding:10px 10px 4px;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.item{display:flex;gap:8px;padding:5px 8px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:#1b1d21}.item.sel{background:#22262d;border-left-color:var(--accent)}
+.item img{width:84px;height:48px;object-fit:cover;border-radius:4px;background:#000;flex:none}
+.item .t{min-width:0;flex:1}
+.item .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.discard .n{text-decoration:line-through;color:var(--bad)}
+.item.done .n::before{content:"✓ ";color:var(--good)}
+#main{overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+#player{background:#000;border-radius:8px;width:100%;max-height:62vh;display:flex;justify-content:center}
+#player video,#player img{max-width:100%;max-height:62vh}
+.msg{color:var(--mute);padding:40px;text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{color:var(--mute);width:70px}
+#name{flex:1;min-width:260px;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;user-select:none}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#08111c}
+.chip.folder.on{background:var(--good);border-color:var(--good)}
+#fav.on{background:#f5c542;border-color:#f5c542;color:#221a00}
+#share.on{background:#b18cff;border-color:#b18cff;color:#1a0d33}
+#discard.on{background:var(--bad);border-color:var(--bad);color:#200}
+.stars{display:flex;gap:2px;font-size:24px;line-height:1;cursor:pointer;user-select:none}
+.stars span{color:#444;padding:0 2px}.stars span.on{color:#f5c542}.stars span:hover{color:#ffe08a}
+.rt{color:#f5c542}
+#guess{display:none;background:#2a2410;border:1px solid #6b5a1c;border-radius:8px;padding:6px 10px}
+#guess.show{display:flex}
+.path{color:var(--mute);font-size:12px;word-break:break-all}
+kbd{background:#2a2d33;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.help{color:var(--mute);font-size:12px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;width:min(900px,92vw);max-height:85vh}
+dialog pre{white-space:pre-wrap;font-size:12px;max-height:55vh;overflow:auto;background:#111;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Clip review</h1><span class="stats" id="stats"></span><span class="sp"></span>
+  <button id="editFolders">Folders…</button><button id="editPeople">People…</button>
+  <button id="shareBtn">Build share folder…</button><button class="primary" id="applyBtn">Apply moves…</button>
+</header>
+<aside id="side">
+  <div id="filters">
+    <input id="q" placeholder="Search name / path">
+    <select id="show">
+      <option value="all">All</option><option value="todo">Not reviewed</option>
+      <option value="fav">♥ Favorites</option><option value="metagged">Me (tagged or likely)</option><option value="mecheck">Me? still to check</option><option value="me">Just me</option><option value="nofriends">No friends tagged (just me or nobody)</option><option value="share">To share</option>
+      <option value="keep">Kept</option><option value="discard">Discard</option><option value="nofolder">No folder</option>
+    </select>
+    <select id="minr"><option value="0">Any rating</option><option value="5">★★★★★ only</option><option value="4">★★★★ and up</option><option value="3">★★★ and up</option><option value="2">★★ and up</option><option value="1">★ and up</option><option value="-1">Not rated yet</option></select>
+    <select id="sort"><option value="folder">By folder</option><option value="rating">Best rated first</option></select>
+    <select id="kind"><option value="all">Videos + photos</option><option value="video">Videos</option><option value="photo">Photos</option></select>
+  </div>
+  <div id="list"></div>
+</aside>
+<main id="main">
+  <div id="player"><div class="msg">Loading clips…</div></div>
+  <div class="row" id="guess"><span id="guessT" style="flex:1"></span><button id="guessYes">Yes, that's me (Y)</button><button id="guessNo">Not me</button></div>
+  <div class="row"><label>Rating</label><div class="stars" id="stars"></div><span class="help" id="rateHelp"></span></div>
+  <div class="row"><label>Name</label><input id="name" spellcheck="false"><span id="ext" class="path"></span></div>
+  <div class="row"><label>Folder</label><div class="chips" id="folders"></div></div>
+  <div class="row"><label>People</label><div class="chips" id="people"></div></div>
+  <div class="row"><label>Note</label><input id="note" style="flex:1"></div>
+  <div class="row"><label></label>
+    <button id="fav">☆ Favorite (F)</button>
+    <button id="share">Share (S)</button>
+    <button id="discard">Discard (D)</button>
+    <button id="prev">← Prev</button><button id="next">Next →</button>
+    <button id="proxyBtn" title="GoPro clips open as the quick low-res copy first">Full quality (Q)</button>
+  </div>
+  <div class="path" id="path"></div>
+  <div class="help">Shortcuts (when not typing): <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>Space</kbd> play/pause · <span id="rateKeys"><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>5</kbd> stars ·</span> <kbd>F</kbd> favorite · <kbd>V</kbd> tag me · <kbd>S</kbd> share · <kbd>D</kbd> discard · <span id="folderKeys"><kbd>1</kbd>–<kbd>9</kbd> folder · <kbd>0</kbd> no folder ·</span> <kbd>N</kbd> edit name · <kbd>Q</kbd> quick/full quality · <kbd>Enter</kbd> in name saves and goes next. Changes save as you go; files only move when you press Apply.</div>
+</main>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row" style="justify-content:flex-end;margin-top:10px" id="dlgA"></div></dialog>
+
+<script>
+let D = {clips: [], folders: [], people: []}, view = [], cur = -1, ME = 'Me';
+const $ = s => document.querySelector(s);
+const enc = encodeURIComponent;
+
+async function load() {
+  D = await (await fetch('/api/clips')).json();
+  $('#title').textContent = document.title = D.title || 'Clip review'; ME = D.me || 'Me';
+  if (D.ratingKeys) { $('#rateKeys').innerHTML = '<kbd>1</kbd>–<kbd>5</kbd> stars · <kbd>0</kbd> clear stars ·'; $('#folderKeys').innerHTML = ''; }
+  render();
+  if (cur < 0 && view.length) select(0);
+}
+function st(c) {
+  if (!c.state) c.state = {};
+  if (c.state.discard === undefined && c.path.includes('/_Cull/')) c.state.discard = true;
+  return c.state;
+}
+function base(p) { const f = p.split('/').pop(); return f.replace(/\.[^.]+$/, ''); }
+function dir(p) { const i = p.lastIndexOf('/'); return i < 0 ? '(top)' : p.slice(0, i); }
+function isShared(c) {
+  const s = st(c);
+  if (s.share !== undefined) return !!s.share;
+  return (s.people || []).some(p => p.toLowerCase() !== ME.toLowerCase()) && !s.discard && c.ext !== '.360';
+}
+function rating(c) { return +(st(c).rating || 0); }
+function guess(c) { const g = st(c).guess; return g && g.who ? g : null; }
+function hasMe(c) { return (st(c).people || []).includes(ME); }
+function starTxt(n) { return n ? '★'.repeat(n) : ''; }
+function shownName(c) { return st(c).name || base(c.path); }
+function fmtDur(s) { if (!s) return ''; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+function filtered() {
+  const q = $('#q').value.toLowerCase(), show = $('#show').value, kind = $('#kind').value, minr = +$('#minr').value;
+  const out = D.clips.filter(c => {
+    const s = st(c), g = guess(c);
+    if (minr > 0 && rating(c) < minr) return false;
+    if (minr < 0 && rating(c)) return false;
+    if (show === 'metagged' && !(hasMe(c) || (g && g.who === ME && g.level === 'likely'))) return false;
+    if (show === 'mecheck' && !(g && g.who === ME && (g.level === 'likely' || g.level === 'maybe') && !hasMe(c))) return false;
+    if (kind !== 'all' && c.kind !== kind) return false;
+    if (show === 'todo' && s.reviewed) return false;
+    if (show === 'keep' && (s.discard || !s.reviewed)) return false;
+    if (show === 'discard' && !s.discard) return false;
+    if (show === 'fav' && !s.fav) return false;
+    if (show === 'share' && !isShared(c)) return false;
+    if (show === 'nofriends' && (s.people || []).some(p => p !== ME)) return false;
+    if (show === 'me' && !((s.people || []).length === 1 && s.people[0] === ME)) return false;
+    if (show === 'nofolder' && (s.folder || s.discard)) return false;
+    if (q && !(c.path + ' ' + shownName(c) + ' ' + (s.note || '') + ' ' + (s.people || []).join(' ')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if ($('#sort').value === 'rating') out.sort((a, b) => rating(b) - rating(a));  // stable: keeps folder order within a rating
+  return out;
+}
+function groupOf(c) { return $('#sort').value === 'rating' ? (rating(c) ? starTxt(rating(c)) : 'Not rated') : dir(c.path); }
+
+function render() {
+  const curPath = view[cur] && view[cur].path;
+  view = filtered();
+  cur = curPath ? view.findIndex(c => c.path === curPath) : cur;
+  const L = $('#list'); L.innerHTML = '';
+  let g = null;
+  view.forEach((c, i) => {
+    const d = groupOf(c);
+    if (d !== g) { g = d; const h = document.createElement('div'); h.className = 'grp'; h.textContent = d; L.appendChild(h); }
+    const s = st(c), el = document.createElement('div');
+    el.className = 'item' + (i === cur ? ' sel' : '') + (s.discard ? ' discard' : '') + (s.reviewed ? ' done' : '');
+    el.innerHTML = `<img loading="lazy" src="/thumb?p=${enc(c.path)}"><div class="t"><div class="n"></div><div class="s"></div></div>`;
+    el.querySelector('.n').textContent = (s.fav ? '♥ ' : '') + (isShared(c) ? '⇪ ' : '') + shownName(c);
+    const gg = guess(c), gl = gg && !(s.people || []).includes(gg.who) && (gg.level === 'likely' || gg.level === 'maybe') ? gg.who + '?' : '';
+    el.querySelector('.s').innerHTML = rating(c) ? `<span class="rt">${starTxt(rating(c))}</span> ` : '';
+    el.querySelector('.s').append([fmtDur(c.meta && c.meta.dur), gl, s.discard ? 'discard' : s.folder, (s.people || []).join(', ')].filter(Boolean).join(' · '));
+    el.onclick = () => select(i);
+    L.appendChild(el);
+  });
+  const all = D.clips, rev = all.filter(c => st(c).reviewed).length, dis = all.filter(c => st(c).discard).length;
+  const rated = all.filter(c => rating(c)).length;
+  $('#stats').textContent = `${all.length} clips · ${rated} rated · ${rev} reviewed · ${dis} discard`;
+}
+
+function chips(box, items, on, cls, click) {
+  box.innerHTML = '';
+  items.forEach((x, i) => {
+    const b = document.createElement('span');
+    b.className = 'chip ' + cls + (on(x) ? ' on' : '');
+    b.textContent = (cls === 'folder' && i < 9 && !D.ratingKeys ? (i + 1) + ' ' : '') + x;
+    b.onclick = () => click(x);
+    box.appendChild(b);
+  });
+}
+
+function drawControls() {
+  const c = view[cur]; if (!c) return;
+  const s = st(c);
+  $('#name').value = shownName(c);
+  $('#ext').textContent = c.ext;
+  $('#note').value = s.note || '';
+  $('#path').textContent = c.path + (c.meta && c.meta.w ? `  ·  ${c.meta.w}×${c.meta.h} ${c.meta.codec} ${fmtDur(c.meta.dur)}` : '') + `  ·  ${(c.size / 1e6).toFixed(0)} MB`;
+  $('#discard').classList.toggle('on', !!s.discard);
+  $('#fav').classList.toggle('on', !!s.fav);
+  $('#share').classList.toggle('on', isShared(c));
+  $('#share').textContent = isShared(c) ? (s.share === undefined ? '⇪ Share (suggested)' : '⇪ Sharing (S)') : 'Share (S)';
+  $('#fav').textContent = (s.fav ? '♥' : '♡') + ' Favorite (F)';
+  const S = $('#stars'); S.innerHTML = '';
+  for (let n = 1; n <= 5; n++) {
+    const b = document.createElement('span'); b.textContent = '★'; b.title = n + ' star' + (n > 1 ? 's' : '');
+    if (n <= rating(c)) b.className = 'on';
+    b.onclick = () => rate(rating(c) === n ? 0 : n); S.appendChild(b);
+  }
+  $('#rateHelp').textContent = rating(c) ? '' : 'not rated';
+  const g = guess(c);
+  const showG = g && !(s.people || []).includes(g.who) && (g.level === 'likely' || g.level === 'maybe');
+  $('#guess').classList.toggle('show', !!showG);
+  if (showG) $('#guessT').textContent = `${g.level === 'likely' ? 'Probably' : 'Maybe'} ${g.who === ME ? 'you' : g.who} in this clip` + (g.why ? ` (${g.why})` : '') + '. Is it?';
+  chips($('#folders'), D.folders, x => s.folder === x, 'folder', x => setF(s.folder === x ? '' : x));
+  chips($('#people'), D.people, x => (s.people || []).includes(x), 'person', x => {
+    const p = new Set(s.people || []); p.has(x) ? p.delete(x) : p.add(x); save({people: [...p]});
+  });
+}
+
+let full = false;
+function select(i, mode) {
+  if (i < 0 || i >= view.length) return;
+  cur = i;
+  const c = view[i], P = $('#player');
+  if (c.kind === 'photo') {
+    P.innerHTML = `<img src="/photo?p=${enc(c.path)}">`;
+  } else {
+    if (!mode) mode = c.ext === '.360' ? 'proxy' : (c.lrv && !full ? 'lrv' : 'media');
+    const vid = `<video controls autoplay muted playsinline src="/${mode}?p=${enc(c.path)}"></video>`;
+    if (mode === 'proxy' && !c.proxy) {
+      P.innerHTML = `<div class="msg">Making a preview of this ${c.ext === '.360' ? '360 clip (both lenses stacked)' : 'clip'}… about ${Math.max(1, Math.round((c.meta.dur || 60) / 40))} min. Previews are also being built in the background, so you can skip ahead and come back.</div>`;
+      const v = document.createElement('video'); v.preload = 'auto'; v.src = `/proxy?p=${enc(c.path)}`;
+      v.onloadeddata = () => { c.proxy = true; if (view[cur] === c) select(cur, 'proxy'); };
+    } else {
+      P.innerHTML = vid;
+      const v = P.querySelector('video');
+      if (mode === 'media') v.onerror = () => select(i, 'proxy');
+    }
+  }
+  $('#proxyBtn').textContent = full ? 'Quick preview (Q)' : 'Full quality (Q)';
+  drawControls();
+  document.querySelectorAll('.item').forEach(e => e.classList.remove('sel'));
+  const items = document.querySelectorAll('.item'); if (items[i]) { items[i].classList.add('sel'); items[i].scrollIntoView({block: 'nearest'}); }
+}
+
+async function save(patch, c = view[cur]) {
+  if (!c) return;
+  Object.assign(st(c), patch, {reviewed: true});
+  await fetch('/api/clip', {method: 'POST', body: JSON.stringify(Object.assign({path: c.path, reviewed: true}, patch))});
+  render(); drawControls();
+}
+function rate(n) { save({rating: n}); }
+function answerGuess(yes) {
+  const c = view[cur], g = guess(c); if (!g) return;
+  const p = new Set(st(c).people || []); if (yes) p.add(g.who);
+  save({people: [...p], guess: Object.assign({}, g, {level: yes ? 'yes' : 'no'})});
+}
+$('#guessYes').onclick = () => answerGuess(true);
+$('#guessNo').onclick = () => answerGuess(false);
+function setF(f) { save({folder: f, discard: false}); }
+function next() { select(Math.min(cur + 1, view.length - 1)); }
+function prev() { select(Math.max(cur - 1, 0)); }
+
+$('#name').addEventListener('change', e => save({name: e.target.value.trim()}));
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); save({name: e.target.value.trim()}).then(next); } });
+$('#note').addEventListener('change', e => save({note: e.target.value}));
+$('#discard').onclick = () => { const d = !st(view[cur]).discard; save(d ? {discard: true, fav: false} : {discard: false}); };
+$('#fav').onclick = () => { const f = !st(view[cur]).fav; save(f ? {fav: true, discard: false} : {fav: false}); };
+function togglePerson(x) { const s = st(view[cur]), p = new Set(s.people || []); p.has(x) ? p.delete(x) : p.add(x); save({people: [...p]}); }
+$('#share').onclick = () => save({share: !isShared(view[cur])});
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#proxyBtn').onclick = () => { full = !full; select(cur); };
+['#q', '#show', '#kind', '#minr', '#sort'].forEach(s => $(s).addEventListener('input', () => { cur = -1; render(); if (view.length) select(0); }));
+
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) || $('#dlg').open) return;
+  const v = document.querySelector('#player video');
+  if (e.key === 'ArrowRight') { next(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { prev(); e.preventDefault(); }
+  else if (e.key === ' ' && v) { v.paused ? v.play() : v.pause(); e.preventDefault(); }
+  else if (e.key === 'd' || e.key === 'D') $('#discard').click();
+  else if (e.key === 'n' || e.key === 'N') { $('#name').focus(); $('#name').select(); e.preventDefault(); }
+  else if (e.key === 'q' || e.key === 'Q') $('#proxyBtn').click();
+  else if (e.key === 'f' || e.key === 'F') $('#fav').click();
+  else if (e.key === 's' || e.key === 'S') $('#share').click();
+  else if (e.key === 'v' || e.key === 'V') togglePerson(ME);
+  else if (/^Digit[0-5]$/.test(e.code) && (e.shiftKey || D.ratingKeys)) { rate(+e.code.slice(5)); e.preventDefault(); }
+  else if ((e.key === 'y' || e.key === 'Y') && $('#guess').classList.contains('show')) answerGuess(true);
+  else if (D.ratingKeys) return;
+  else if (e.key === '0') setF('');
+  else if (/^[1-9]$/.test(e.key) && D.folders[+e.key - 1]) setF(D.folders[+e.key - 1]);
+});
+
+function dialog(title, html, actions) {
+  $('#dlgT').textContent = title; $('#dlgB').innerHTML = html; const A = $('#dlgA'); A.innerHTML = '';
+  actions.forEach(([label, fn, primary]) => { const b = document.createElement('button'); b.textContent = label; if (primary) b.className = 'primary'; b.onclick = fn; A.appendChild(b); });
+  $('#dlg').showModal();
+}
+function editList(key, title, hint) {
+  dialog(title, `<p class="help">${hint}</p><textarea id="ta" style="width:100%;height:260px;background:#111;color:inherit;border:1px solid #333;border-radius:6px;padding:8px;font:inherit"></textarea>`,
+    [['Cancel', () => $('#dlg').close()], ['Save', async () => {
+      const list = $('#ta').value.split('\n').map(s => s.trim()).filter(Boolean);
+      await fetch('/api/lists', {method: 'POST', body: JSON.stringify({[key]: list})});
+      D[key] = list; $('#dlg').close(); drawControls();
+    }, true]]);
+  $('#ta').value = D[key].join('\n');
+}
+$('#editFolders').onclick = () => editList('folders', 'Folders', 'One per line. Use / for subfolders (e.g. Riding/Alex). They are created inside each clip\'s day folder when you Apply (e.g. Day10_…/Riding). The first nine get keys 1–9.');
+$('#editPeople').onclick = () => editList('people', 'People', 'One per line. Tagging people only labels clips (saved in the review file); it does not move anything.');
+
+$('#applyBtn').onclick = async () => {
+  const p = await (await fetch('/api/plan')).json();
+  const lines = p.moves.map(m => `${m.src}\n   → ${m.dst}`).join('\n');
+  const probs = p.problems.map(m => `${m.src} → ${m.dst}: ${m.why}`).join('\n');
+  dialog(`Apply ${p.moves.length} moves/renames?`,
+    `<p class="help">Files are renamed/moved inside the footage folder (no copies, nothing deleted; discards go to that day's <b>_Cull</b> folder; GoPro .LRV/.THM files move with their clip). A log and an undo script are saved next to the tool.</p><pre>${esc(lines || 'Nothing to do.')}</pre>` + (probs ? `<p style="color:var(--bad)">Skipped:</p><pre>${esc(probs)}</pre>` : ''),
+    [['Cancel', () => $('#dlg').close()], ...(p.moves.length ? [['Move files now', async () => {
+      const r = await (await fetch('/api/apply', {method: 'POST', body: JSON.stringify({confirm: 'APPLY'})})).json();
+      dialog('Done', `<p>Moved ${r.done.length} files.</p><p class="help">Log: ${esc(r.log)}<br>Undo: ${esc(r.undo)}</p>` + (r.problems.length ? `<pre>${esc(r.problems.map(m => m.src + ': ' + m.why).join('\n'))}</pre>` : ''),
+        [['OK', () => { $('#dlg').close(); cur = -1; load(); }, true]]);
+    }, true]] : [])]);
+};
+$('#shareBtn').onclick = async () => {
+  const p = await (await fetch('/api/share_plan')).json();
+  const gb = (p.items.reduce((a, i) => a + i.size, 0) / 1e9).toFixed(1);
+  const lines = p.items.map(i => `${i.dst}\n   ← ${i.src}`).join('\n');
+  const probs = p.problems.map(m => `${m.src}: ${m.why}`).join('\n');
+  dialog(`Share folder: ${p.items.length} clips, ${gb} GB`,
+    `<p class="help">Builds <b>${esc(p.folder)}</b> with these names, ready to drag into Google Drive. Clips tagged with a friend are included automatically; press S on a clip to add or remove it. The files are hard links, so they use no extra disk space and your originals are not touched. Re-run any time; clips you un-share are taken out of the folder.</p><pre>${esc(lines || 'Nothing marked to share yet.')}</pre>` + (probs ? `<p style="color:var(--bad)">Left out:</p><pre>${esc(probs)}</pre>` : ''),
+    [['Cancel', () => $('#dlg').close()], ...(p.items.length ? [['Build folder', async () => {
+      const r = await (await fetch('/api/share_export', {method: 'POST', body: JSON.stringify({confirm: 'SHARE'})})).json();
+      dialog('Share folder ready', `<p>${r.count} clips (${r.gb} GB) in<br><b>${esc(r.folder)}</b></p><p class="help">${r.made} added, ${r.removed} removed this time.</p>` + (r.problems.length ? `<pre>${esc(r.problems.map(m => m.src + ': ' + m.why).join('\n'))}</pre>` : ''),
+        [['OK', () => $('#dlg').close(), true]]);
+    }, true]] : [])]);
+};
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]); }
+load();
+</script>
+</body>
+</html>

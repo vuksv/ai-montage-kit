@@ -1,0 +1,15 @@
+{
+  "edits": {
+    "Song v1": {
+      "cut": [
+        {"id": 12, "start": 1.6, "len": 4.031, "tag": 1},
+        {"id": 3, "start": 10.7, "len": 4.0, "tag": 2},
+        {"id": 27, "start": 22.0, "len": 2.0, "tag": 3},
+        {"id": 8, "start": 3.5, "len": 1.0, "tag": 4}
+      ],
+      "next_tag": 5
+    }
+  },
+  "current": "Song v1",
+  "decisions": {"12": "keep", "3": "keep", "27": "keep", "8": "maybe", "5": "discard"}
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Summer trip 2026",
+  "roots": {
+    "main": "D:/Footage/Summer trip 2026",
+    "exports": "D:/Footage/Exports"
+  },
+  "libraries": ["library.json"],
+  "song": "music/song.flac",
+  "fps": 30,
+  "ffmpeg": "",
+  "ffprobe": "",
+  "font": "C:/Windows/Fonts/arialbd.ttf",
+  "input_luts": [
+    {"match": {"log": true}, "lut": "luts/camera_log_to_rec709.cube", "skip_ids": []}
+  ],
+  "clip_filters": {
+    "42": "colorchannelmixer=rr=0.88:gg=1.0:bb=0.97"
+  },
+  "look_lut": "luts/my_look.cube",
+  "preview": {"width": 1920, "height": 1080},
+  "master": {
+    "width": 3840, "height": 2160,
+    "encoder_args": ["-c:v", "libx265", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p10le", "-tag:v", "hvc1"]
+  },
+  "_notes": {
+    "roots": "Named footage folders. Each library entry says which root its path is relative to. Relative paths here are relative to the project folder.",
+    "ffmpeg": "Leave empty to use ffmpeg/ffprobe from PATH (or the FFMPEG / FFPROBE environment variables).",
+    "font": "Only for the shot numbers burned into preview renders. Leave out to skip them.",
+    "input_luts": "First rule whose 'match' fields all equal the clip's library fields wins (e.g. {\"log\": true} or {\"w\": 2688, \"h\": 1512}). Use your camera maker's log-to-Rec.709 LUT.",
+    "clip_filters": "Extra ffmpeg filters for single clips by library id, applied after the input LUT and before the look.",
+    "encoder_args": "Hardware encoders are much faster if you have them: hevc_nvenc (NVIDIA), hevc_amf (AMD), hevc_qsv (Intel), hevc_videotoolbox (Mac)."
+  }
+}
