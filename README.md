@@ -3,6 +3,11 @@
 Turn a pile of trip footage into a music montage cut on the beat, with an AI assistant (Claude, or any coding agent
 that can run commands and look at images) doing the tedious parts and you making the calls.
 
+![The montage page: pick clips, keep / maybe / discard, add them to the cut and play the whole edit](docs/montage-demo.gif)
+
+*The montage page with a few drone clips: picking a shot, keeping it, adding it to the cut, searching the AI
+descriptions and playing the whole edit.*
+
 - **Review page**: go through every clip fast, rate it, tag people, rename, sort into folders, mark discards.
 - **Montage page**: browse the clip library with AI descriptions, keep / maybe / discard, set in and out points,
   build several named edits and play the whole cut.
@@ -93,6 +98,12 @@ AGENTS.md   how an AI assistant should drive all this (file formats, rules)
 - The montage server keeps its state in memory. Stop it before a script or an AI edits `state.json`, or the next
   click on the page overwrites the change.
 - Beat grids assume music made to a click (pop, electronic). For live music, check the grid by ear.
+
+## Credits
+
+Made by [vuksv](https://github.com/vuksv) for a kitesurf trip montage, built together with
+[Claude](https://claude.ai) (Anthropic) through Claude Code: Claude wrote most of the code, described the clips,
+mapped the song and drafted the edits, while the creative calls stayed human.
 
 ## Licence
 
